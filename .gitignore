@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+# Relate runtime files (lock + write-ahead log); the inspectable snapshot
+# (graph.json, manifest.json, .relate/schema/) IS committed.
+data/phishgraph/.relate.lock
+data/phishgraph/.relate.writer
+data/phishgraph/wal/

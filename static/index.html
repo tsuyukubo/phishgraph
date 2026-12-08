@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PhishGraph — See the campaign behind the email</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <div>
+    <h1>🎣 PhishGraph</h1>
+    <p class="tagline">See the campaign behind the email — phishing triage on a Neo4j Relate graph.</p>
+  </div>
+  <div id="stats" class="stats"></div>
+</header>
+
+<nav>
+  <button data-view="inbox" class="active">Inbox</button>
+  <button data-view="campaigns">Campaigns</button>
+  <button data-view="graph">Graph</button>
+  <button data-view="cypher">Cypher console</button>
+  <button data-view="add">+ Add email</button>
+</nav>
+
+<main>
+  <section id="view-inbox" class="view">
+    <p class="hint">Every email is scored from the graph: lookalike domains, sender/brand mismatch,
+      shared infrastructure, attachments, urgency language. Click a row for the evidence.</p>
+    <table id="inbox">
+      <thead><tr><th>Risk</th><th>Subject</th><th>Sender</th><th>Date</th><th>Campaign</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <div id="detail" class="detail hidden"></div>
+  </section>
+
+  <section id="view-campaigns" class="view hidden">
+    <p class="hint">A campaign is a set of emails sharing infrastructure — the same domain,
+      URL, or attachment hash — found by a Cypher query over the Relate graph.</p>
+    <div id="campaign-list"></div>
+  </section>
+
+  <section id="view-graph" class="view hidden">
+    <p class="hint">The whole graph, live from Relate. Drag nodes to explore.
+      <span class="legend"><i class="dot email"></i>Email <i class="dot domain"></i>Domain
+      <i class="dot url"></i>URL <i class="dot sender"></i>Sender <i class="dot attach"></i>Attachment
+      <i class="dot brand"></i>Brand <i class="dot campaign"></i>Campaign</span></p>
+    <canvas id="graph-canvas" width="1100" height="560"></canvas>
+  </section>
+
+  <section id="view-cypher" class="view hidden">
+    <p class="hint">Run read-only Cypher against the live Relate store. Try:</p>
+    <pre class="example">MATCH (e:Email)-[:PART_OF_CAMPAIGN]->(c:Campaign)
+RETURN c.name AS campaign, count(e) AS emails ORDER BY emails DESC</pre>
+    <div class="cypher-row">
+      <textarea id="cypher-input" rows="4">MATCH (e:Email) WHERE e.verdict = 'Phishing'
+RETURN e.subject AS subject, e.risk_score AS score ORDER BY score DESC</textarea>
+      <button id="cypher-run">Run query</button>
+    </div>
+    <div id="cypher-result"></div>
+  </section>
+
+  <section id="view-add" class="view hidden">
+    <p class="hint">Paste a suspicious email. It is added to the graph, scored, and linked to
+      any campaign it shares infrastructure with — immediately.</p>
+    <form id="add-form">
+      <label>Subject <input name="subject" required placeholder="Urgent: verify your account"></label>
+      <label>Sender name <input name="sender_name" placeholder="NorthBank Security"></label>
+      <label>Sender address <input name="sender_addr" required placeholder="security@northbank-secure.com"></label>
+      <label>Reply-To (optional) <input name="reply_to" placeholder="reply@other-domain.com"></label>
+      <label>Claimed brand
+        <select name="claimed_brand">
+          <option value="">— none / unknown —</option>
+          <option>NorthBank</option><option>CloudDesk</option><option>ParcelPost</option>
+          <option>Metro College</option><option>GitHub</option>
+        </select>
+      </label>
+      <label>Links (space-separated) <input name="links" placeholder="https://northbank-secure.com/login"></label>
+      <label>Attachments (space-separated filenames) <input name="attachments" placeholder="Invoice.exe"></label>
+      <label>Body <textarea name="body" rows="4" placeholder="Dear customer, verify your identity now…"></textarea></label>
+      <button type="submit">Score this email</button>
+    </form>
+    <div id="add-result"></div>
+  </section>
+</main>
+
+<footer>
+  <p>Built with <a href="https://relatedb.ai">Neo4j Relate</a> (embedded graph DB, directory store
+  <code>data/phishgraph/</code> with JSON snapshot) · No API keys, no server, fully offline ·
+  <a href="https://github.com/">Source on GitHub</a> · See README for setup, the data model, and the scoring rules.</p>
+</footer>
+
+<script src="/static/app.js"></script>
+</body>
+</html>

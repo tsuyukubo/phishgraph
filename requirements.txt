@@ -1,0 +1,2 @@
+relate-db>=1.0.1
+flask>=3.0
