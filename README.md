@@ -71,7 +71,7 @@ everything runs locally and offline.
 
 ```sh
 git clone <this repo>
-cd relate-phishgraph
+cd phishgraph
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python seed.py     # builds data/phishgraph/ from data/emails.json
 .venv/bin/python app.py      # open http://127.0.0.1:8000
